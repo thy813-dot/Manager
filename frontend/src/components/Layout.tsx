@@ -2,17 +2,25 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../context/AuthContext';
 import { statusLabel } from '../utils';
+import Icon, { type IconName } from './Icon';
 
-const navigation = [
-  { to: '/equipment', label: 'Equipamentos' },
-  { to: '/maintenances', label: 'Manutenções' },
-  { to: '/service-orders', label: 'Ordens de serviço' },
-  { to: '/inspections', label: 'Inspeções' },
+const navigation: { to: string; label: string; icon: IconName }[] = [
+  { to: '/equipment', label: 'Equipamentos', icon: 'equipment' },
+  { to: '/maintenances', label: 'Manutenções', icon: 'maintenance' },
+  { to: '/service-orders', label: 'Ordens de serviço', icon: 'orders' },
+  { to: '/inspections', label: 'Inspeções', icon: 'inspection' },
 ];
 
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const initials = user?.name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase() || 'EC';
 
   const handleLogout = () => {
     logout();
@@ -23,7 +31,7 @@ export default function Layout() {
     <div className="app-layout">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">EC</span>
+          <span className="brand-mark"><Icon name="activity" /></span>
           <div>
             <strong>Engenharia Clínica</strong>
             <small>Gestão de equipamentos</small>
@@ -36,22 +44,27 @@ export default function Layout() {
               to={item.to}
               className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
             >
-              {item.label}
+              <Icon name={item.icon} />
+              <span>{item.label}</span>
             </NavLink>
           ))}
           {user?.role === 'admin' && (
             <NavLink to="/users" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-              Usuários
+              <Icon name="users" />
+              <span>Usuários</span>
             </NavLink>
           )}
         </nav>
         <div className="sidebar-footer">
-          <div>
-            <strong>{user?.name}</strong>
-            <small>{user ? statusLabel(user.role) : ''}</small>
+          <div className="user-summary">
+            <span className="user-avatar" aria-hidden="true">{initials}</span>
+            <div>
+              <strong>{user?.name}</strong>
+              <small>{user ? statusLabel(user.role) : ''}</small>
+            </div>
           </div>
-          <button type="button" className="button button-ghost" onClick={handleLogout}>
-            Sair
+          <button type="button" className="icon-button" onClick={handleLogout} aria-label="Sair" title="Sair">
+            <Icon name="logout" />
           </button>
         </div>
       </aside>

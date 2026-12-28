@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { api } from '../api';
+import Icon from '../components/Icon';
 import { EmptyState, ErrorAlert, Loading, PageHeader, StatusBadge } from '../components/UI';
 import type { Equipment } from '../types';
 import { getErrorMessage } from '../utils';
@@ -43,9 +44,10 @@ export default function EquipmentListPage() {
   return (
     <div className="page">
       <PageHeader
+        eyebrow="Inventário"
         title="Equipamentos"
         description="Inventário e situação atual do parque tecnológico."
-        actions={<Link className="button" to="/equipment/new">Novo equipamento</Link>}
+        actions={<Link className="button" to="/equipment/new"><Icon name="plus" />Novo equipamento</Link>}
       />
       <div className="filters">
         <div className="field field-grow">
@@ -92,8 +94,13 @@ export default function EquipmentListPage() {
               {items.map((item) => (
                 <tr key={item.id}>
                   <td data-label="Equipamento">
-                    <strong>{item.name}</strong>
-                    <small>{item.asset_tag}{item.serial_number ? ` · ${item.serial_number}` : ''}</small>
+                    <div className="entity-cell">
+                      <span className="entity-avatar" aria-hidden="true">{item.name.charAt(0).toUpperCase()}</span>
+                      <div>
+                        <strong>{item.name}</strong>
+                        <small>{item.asset_tag}{item.serial_number ? ` · ${item.serial_number}` : ''}</small>
+                      </div>
+                    </div>
                   </td>
                   <td data-label="Localização">{item.location}</td>
                   <td data-label="Departamento">{item.department}</td>

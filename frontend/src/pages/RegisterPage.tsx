@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 import { api } from '../api';
+import AuthShell from '../components/AuthShell';
+import Icon from '../components/Icon';
 import { ErrorAlert, Loading } from '../components/UI';
 import { useAuth } from '../context/AuthContext';
 import type { AuthStatus } from '../types';
@@ -47,28 +49,32 @@ export default function RegisterPage() {
 
   if (needsSetup === null && !error) return <Loading fullPage label="Verificando configuração..." />;
 
+  const setupComplete = needsSetup === false;
+
   return (
-    <main className="auth-page">
-      <section className="auth-card">
-        <div className="auth-heading">
-          <span className="brand-mark" aria-hidden="true">EC</span>
-          <p className="eyebrow">Primeiro acesso</p>
-          <h1>{needsSetup === false ? 'Configuração concluída' : 'Crie a conta inicial'}</h1>
-          <p>
-            {needsSetup === false
-              ? 'O administrador inicial já foi criado. Use o login ou solicite um usuário a um administrador.'
-              : 'O primeiro usuário cadastrado terá acesso de administrador.'}
-          </p>
-        </div>
-        <ErrorAlert message={error} />
-        {needsSetup !== false && (
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <div className="field">
-              <label htmlFor="name">Nome</label>
+    <AuthShell
+      eyebrow="Primeiro acesso"
+      title={setupComplete ? 'Configuração concluída' : 'Crie a conta inicial'}
+      description={
+        setupComplete
+          ? 'O administrador inicial já foi criado. Use o login ou solicite um usuário a um administrador.'
+          : 'O primeiro usuário cadastrado terá acesso de administrador.'
+      }
+    >
+      <ErrorAlert message={error} />
+      {!setupComplete && (
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="name">Nome</label>
+            <div className="input-icon">
+              <Icon name="user" />
               <input id="name" value={name} onChange={(event) => setName(event.target.value)} required />
             </div>
-            <div className="field">
-              <label htmlFor="email">E-mail</label>
+          </div>
+          <div className="field">
+            <label htmlFor="email">E-mail</label>
+            <div className="input-icon">
+              <Icon name="mail" />
               <input
                 id="email"
                 type="email"
@@ -78,8 +84,11 @@ export default function RegisterPage() {
                 required
               />
             </div>
-            <div className="field">
-              <label htmlFor="password">Senha</label>
+          </div>
+          <div className="field">
+            <label htmlFor="password">Senha</label>
+            <div className="input-icon">
+              <Icon name="lock" />
               <input
                 id="password"
                 type="password"
@@ -90,8 +99,11 @@ export default function RegisterPage() {
                 required
               />
             </div>
-            <div className="field">
-              <label htmlFor="confirmation">Confirme a senha</label>
+          </div>
+          <div className="field">
+            <label htmlFor="confirmation">Confirme a senha</label>
+            <div className="input-icon">
+              <Icon name="lock" />
               <input
                 id="confirmation"
                 type="password"
@@ -102,15 +114,16 @@ export default function RegisterPage() {
                 required
               />
             </div>
-            <button className="button button-full" type="submit" disabled={submitting}>
-              {submitting ? 'Criando...' : 'Criar conta inicial'}
-            </button>
-          </form>
-        )}
-        <p className="auth-footer">
-          <Link to="/login">Voltar para o login</Link>
-        </p>
-      </section>
-    </main>
+          </div>
+          <button className="button button-full" type="submit" disabled={submitting}>
+            <span>{submitting ? 'Criando...' : 'Criar conta inicial'}</span>
+            <Icon name="arrow" />
+          </button>
+        </form>
+      )}
+      <p className="auth-footer">
+        <Link to="/login">Voltar para o login</Link>
+      </p>
+    </AuthShell>
   );
 }

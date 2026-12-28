@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { api } from '../api';
+import Icon from '../components/Icon';
 import { ErrorAlert, Loading, PageHeader, StatusBadge } from '../components/UI';
 import type { Equipment, Inspection, Maintenance, ServiceOrder } from '../types';
 import { formatCurrency, formatDate, getErrorMessage, statusLabel } from '../utils';
@@ -41,19 +42,24 @@ export default function EquipmentDetailPage() {
   return (
     <div className="page">
       <PageHeader
+        eyebrow="Inventário"
         title={equipment.name}
         description={`Patrimônio ${equipment.asset_tag}`}
         actions={
           <>
-            <Link className="button button-secondary" to={`/equipment/${equipment.id}/edit`}>Editar</Link>
-            <Link className="button" to={`/maintenances/new?equipment_id=${equipment.id}`}>Nova manutenção</Link>
+            <Link className="button button-secondary" to={`/equipment/${equipment.id}/edit`}><Icon name="edit" />Editar</Link>
+            <Link className="button" to={`/maintenances/new?equipment_id=${equipment.id}`}><Icon name="plus" />Nova manutenção</Link>
           </>
         }
       />
       <ErrorAlert message={error} />
       <section className="card detail-card">
-        <div className="detail-heading">
-          <h2>Dados do equipamento</h2>
+        <div className="detail-identity">
+          <span className="entity-avatar entity-avatar-large" aria-hidden="true">{equipment.name.charAt(0).toUpperCase()}</span>
+          <div>
+            <h2>Dados do equipamento</h2>
+            <p>{equipment.brand || equipment.model || 'Equipamento médico-hospitalar'}</p>
+          </div>
           <StatusBadge value={equipment.status} />
         </div>
         <dl className="description-list">

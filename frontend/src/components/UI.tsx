@@ -1,19 +1,23 @@
 import type { ReactNode } from 'react';
 
 import { statusLabel } from '../utils';
+import Icon from './Icon';
 
 export function PageHeader({
   title,
   description,
   actions,
+  eyebrow = 'Engenharia Clínica',
 }: {
   title: string;
   description?: string;
   actions?: ReactNode;
+  eyebrow?: string;
 }) {
   return (
     <header className="page-header">
-      <div>
+      <div className="page-title-group">
+        <p className="page-kicker">{eyebrow}</p>
         <h1>{title}</h1>
         {description && <p>{description}</p>}
       </div>
@@ -23,7 +27,12 @@ export function PageHeader({
 }
 
 export function StatusBadge({ value }: { value: string }) {
-  return <span className={`badge badge-${value}`}>{statusLabel(value)}</span>;
+  return (
+    <span className={`badge badge-${value}`}>
+      <span className="badge-dot" aria-hidden="true" />
+      {statusLabel(value)}
+    </span>
+  );
 }
 
 export function Loading({ label = 'Carregando...', fullPage = false }: { label?: string; fullPage?: boolean }) {
@@ -37,12 +46,12 @@ export function Loading({ label = 'Carregando...', fullPage = false }: { label?:
 
 export function ErrorAlert({ message }: { message: string }) {
   if (!message) return null;
-  return <div className="alert alert-error" role="alert">{message}</div>;
+  return <div className="alert alert-error" role="alert"><Icon name="alert" /><span>{message}</span></div>;
 }
 
 export function SuccessAlert({ message }: { message: string }) {
   if (!message) return null;
-  return <div className="alert alert-success" role="status">{message}</div>;
+  return <div className="alert alert-success" role="status"><Icon name="check" /><span>{message}</span></div>;
 }
 
 export function EmptyState({
@@ -56,6 +65,7 @@ export function EmptyState({
 }) {
   return (
     <div className="empty-state">
+      <div className="empty-icon"><Icon name="clipboard" /></div>
       <h2>{title}</h2>
       <p>{description}</p>
       {action}
