@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
+from . import frontend
 from .database import engine
 from .routers import auth, equipment, inspections, maintenances, service_orders, users
 
@@ -17,7 +18,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
     yield
 
 
-app = FastAPI(title="Clinical Engineering API", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="Clinical Engineering API", version="0.4.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -59,3 +60,6 @@ app.include_router(inspections.router, prefix="/api/inspections", tags=["inspect
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+app.include_router(frontend.router)

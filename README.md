@@ -21,6 +21,23 @@ Dashboards, QR Code, calibrações, estoque, documentos, fornecedores, contratos
 - Banco local alternativo: SQLite
 - Container local: Docker Compose
 
+## Preview integrado
+
+O FastAPI serve a API e o frontend compilado na mesma URL local.
+
+```bash
+cd frontend
+npm ci
+npm run build
+cd ../backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Abra o **[preview integrado](http://127.0.0.1:8000)**. A API fica em `/api` e a documentação em `/docs`. Os modos separados abaixo continuam disponíveis para desenvolvimento.
+
 ## Executar o backend
 
 ```bash
@@ -62,7 +79,7 @@ Sem `DATABASE_URL`, a API usa SQLite local. Nesse modo, uma chave JWT temporári
 ## Primeiro acesso
 
 1. Inicie o backend e o frontend.
-2. Abra `http://localhost:5173/register`.
+2. Abra o [preview integrado](http://127.0.0.1:8000/register) ou, no modo separado, o [frontend de desenvolvimento](http://localhost:5173/register).
 3. Crie o primeiro usuário, que terá perfil de administrador.
 4. Depois do primeiro acesso, administradores poderão criar outros usuários na tela **Usuários**.
 
