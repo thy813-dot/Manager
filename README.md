@@ -108,7 +108,7 @@ Sem `DATABASE_URL`, a API usa SQLite local e cria as tabelas automaticamente. De
 - O bootstrap inicial é exclusivo por CLI, com lock transacional no SQLite e lock advisório no PostgreSQL.
 - Tokens JWT usam HS256 com emissor, audiência, ID do usuário, `jti` e validade de 60 minutos.
 - Logout e troca de senha revogam tokens anteriores de forma persistente na tabela `revoked_tokens`.
-- O frontend usa cookie `httpOnly` com `SameSite=Strict`; `Secure` pode ser ativado em HTTPS. Clientes de API ainda podem usar Bearer.
+- O frontend usa cookie `httpOnly` com `SameSite=Strict`; `Secure` é ativado por padrão fora do SQLite e deve ser mantido em HTTPS. Clientes de API ainda podem usar Bearer.
 - Login e troca de senha possuem rate limiting persistido na tabela `rate_limit_buckets`, compartilhado entre processos.
 - Listagens possuem paginação padrão de 100 registros e máximo de 200 por requisição.
 - CORS não aceita curingas. As respostas da API e do frontend incluem CSP, HSTS, `no-store` e demais cabeçalhos de segurança.

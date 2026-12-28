@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = ""
     access_token_expire_minutes: int = 60
     access_token_cookie_name: str = "clinical_engineering_token"
-    cookie_secure: bool = False
+    cookie_secure: bool | None = None
     rate_limit_window_seconds: int = 60
     login_rate_limit: int = 10
     change_password_rate_limit: int = 5
@@ -30,6 +30,9 @@ if len(settings.jwt_secret_key.encode("utf-8")) < 32:
 
 if settings.auto_create_tables is None:
     settings.auto_create_tables = settings.database_url.startswith("sqlite")
+
+if settings.cookie_secure is None:
+    settings.cookie_secure = not settings.database_url.startswith("sqlite")
 
 if not settings.access_token_cookie_name:
     raise RuntimeError("ACCESS_TOKEN_COOKIE_NAME must not be empty")
