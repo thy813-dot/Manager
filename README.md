@@ -2,39 +2,38 @@
 
 Plataforma para centralizar a gestão de equipamentos médico-hospitalares em hospitais e clínicas. O nome do produto será definido depois.
 
-## MVP
+## MVP disponível
 
-- Inventário de equipamentos
-- Manutenções preventivas e corretivas
-- Ordens de serviço
-- Inspeções técnicas e não conformidades
-- Autenticação e controle de acesso
+- Autenticação com perfis de administrador e técnico
+- Inventário de equipamentos com busca e filtros
+- Manutenções preventivas e corretivas com agendamento, execução, histórico e custos
+- Ordens de serviço com prioridade, andamento e encerramento
+- Inspeções técnicas com checklist e não conformidades
+- Administração de usuários
+- Layout responsivo para computador e celular
 
-Dashboards, inteligência artificial, estoque, documentos, fornecedores e calibrações ficam para etapas posteriores.
+Dashboards, QR Code, calibrações, estoque, documentos, fornecedores, contratos, relatórios e inteligência artificial ficam para etapas posteriores.
 
 ## Stack
 
 - Frontend: React, Vite e TypeScript
-- Backend: FastAPI e SQLAlchemy
-- Banco de dados: PostgreSQL
-- Desenvolvimento local: SQLite quando nenhuma URL de banco for informada
+- Backend: FastAPI, SQLAlchemy e PostgreSQL
+- Banco local alternativo: SQLite
 - Container local: Docker Compose
 
-## Executar a base
-
-### Backend
+## Executar o backend
 
 ```bash
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
 A API ficará disponível em `http://localhost:8000` e a documentação interativa em `http://localhost:8000/docs`.
 
-### Frontend
+## Executar o frontend
 
 ```bash
 cd frontend
@@ -44,15 +43,58 @@ npm run dev
 
 O frontend ficará disponível em `http://localhost:5173`.
 
-### PostgreSQL
+## Usar PostgreSQL
 
 ```bash
 cp .env.example .env
 docker compose up -d postgres
 ```
 
-Para usar o PostgreSQL no backend, exporte a variável antes de iniciar a API:
+O PostgreSQL será publicado somente em `127.0.0.1:5432`. Configure o backend antes de iniciar a API:
 
 ```bash
 export DATABASE_URL="postgresql+psycopg://postgres:postgres@localhost:5432/clinical_engineering"
+export JWT_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
 ```
+
+Sem `DATABASE_URL`, a API usa SQLite local. Nesse modo, uma chave JWT temporária é gerada quando `JWT_SECRET_KEY` não é informada; defina a variável para manter as sessões após reiniciar a API.
+
+## Primeiro acesso
+
+1. Inicie o backend e o frontend.
+2. Abra `http://localhost:5173/register`.
+3. Crie o primeiro usuário, que terá perfil de administrador.
+4. Depois do primeiro acesso, administradores poderão criar outros usuários na tela **Usuários**.
+
+## Validações
+
+```bash
+cd backend
+.venv/bin/pytest -q
+.venv/bin/ruff check app tests
+
+cd ../frontend
+npm run typecheck
+npm run build
+npm audit
+```
+
+## Estrutura
+
+```text
+backend/app        API, models, schemas, autenticação e rotas
+backend/tests      Testes de API
+frontend/src       Interface React, páginas, componentes e estilos
+docker-compose.yml PostgreSQL local
+```
+
+## Etapas seguintes
+
+- Dashboards e indicadores
+- Identificação por QR Code
+- Calibrações e testes elétricos
+- Estoque de peças e componentes
+- Manuais, laudos e certificados
+- Fornecedores, garantias e contratos
+- Relatórios de custos, disponibilidade e desempenho
+- Inteligência artificial para análise de falhas e consulta de documentos
