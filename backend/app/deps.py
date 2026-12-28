@@ -1,12 +1,13 @@
+import hmac
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWTError
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .database import get_db
 from .models import User
-from .security import decode_access_token
+from .security import decode_access_token, token_fingerprint
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -30,12 +31,23 @@ def get_current_user(
     except PyJWTError:
         raise unauthorized from None
 
-    email = payload.get("sub")
-    if not isinstance(email, str):
+    subject = payload.get("sub")
+    token_type = payload.get("type")
+    fingerprint = payload.get("pf")
+    if (
+        not isinstance(subject, str)
+        or not subject.isdecimal()
+        or token_type != "access"
+        or not isinstance(fingerprint, str)
+    ):
         raise unauthorized
 
-    user = db.scalar(select(User).where(User.email == email, User.active.is_(True)))
-    if user is None:
+    user = db.get(User, int(subject))
+    if (
+        user is None
+        or not user.active
+        or not hmac.compare_digest(fingerprint, token_fingerprint(user))
+    ):
         raise unauthorized
 
     return user

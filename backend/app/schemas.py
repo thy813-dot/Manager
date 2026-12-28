@@ -1,8 +1,19 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
+
+from .security import validate_password
 
 
 EquipmentStatus = Literal["operational", "maintenance", "out_of_service"]
@@ -12,13 +23,16 @@ OrderPriority = Literal["low", "medium", "high", "urgent"]
 OrderStatus = Literal["open", "in_progress", "waiting_parts", "resolved", "closed"]
 InspectionResult = Literal["approved", "non_conforming"]
 UserRole = Literal["admin", "technician"]
+StrongPassword = Annotated[str, AfterValidator(validate_password)]
 
 
 class AppSchema(BaseModel):
     @field_validator("*", mode="before")
     @classmethod
-    def empty_strings_to_none(cls, value: Any) -> Any:
+    def empty_strings_to_none(cls, value: Any, info: ValidationInfo) -> Any:
         if isinstance(value, str):
+            if info.field_name in {"password", "current_password", "new_password"}:
+                return value
             value = value.strip()
             return value or None
         return value
@@ -26,19 +40,24 @@ class AppSchema(BaseModel):
 
 class RegisterRequest(AppSchema):
     name: str = Field(min_length=2, max_length=120)
-    email: str = Field(min_length=3, max_length=255)
-    password: str = Field(min_length=8, max_length=128)
+    email: EmailStr = Field(max_length=255)
+    password: StrongPassword = Field(min_length=12, max_length=128)
 
 
 class LoginRequest(AppSchema):
-    email: str = Field(min_length=3, max_length=255)
+    email: EmailStr = Field(max_length=255)
     password: str = Field(min_length=1, max_length=128)
+
+
+class PasswordChangeRequest(AppSchema):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: StrongPassword = Field(min_length=12, max_length=128)
 
 
 class UserCreate(AppSchema):
     name: str = Field(min_length=2, max_length=120)
-    email: str = Field(min_length=3, max_length=255)
-    password: str = Field(min_length=8, max_length=128)
+    email: EmailStr = Field(max_length=255)
+    password: StrongPassword = Field(min_length=12, max_length=128)
     role: UserRole = "technician"
 
 

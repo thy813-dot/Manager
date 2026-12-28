@@ -95,10 +95,11 @@ export default function RegisterPage() {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 autoComplete="new-password"
-                minLength={8}
+                minLength={12}
                 required
               />
             </div>
+            <small className="field-hint">Use pelo menos 12 caracteres, com letras e números.</small>
           </div>
           <div className="field">
             <label htmlFor="confirmation">Confirme a senha</label>
@@ -110,7 +111,7 @@ export default function RegisterPage() {
                 value={confirmation}
                 onChange={(event) => setConfirmation(event.target.value)}
                 autoComplete="new-password"
-                minLength={8}
+                minLength={12}
                 required
               />
             </div>

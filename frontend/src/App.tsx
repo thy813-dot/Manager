@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom
 import Layout from './components/Layout';
 import { Loading } from './components/UI';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import ChangePasswordPage from './pages/ChangePasswordPage';
 import EquipmentDetailPage from './pages/EquipmentDetailPage';
 import EquipmentFormPage from './pages/EquipmentFormPage';
 import EquipmentListPage from './pages/EquipmentListPage';
@@ -38,6 +39,7 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route element={<Layout />}>
               <Route path="/" element={<Navigate to="/equipment" replace />} />
+              <Route path="/account/password" element={<ChangePasswordPage />} />
               <Route path="/equipment" element={<EquipmentListPage />} />
               <Route path="/equipment/new" element={<EquipmentFormPage />} />
               <Route path="/equipment/:id" element={<EquipmentDetailPage />} />

@@ -7,10 +7,12 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, engine
 from app.main import app
+from app.rate_limit import rate_limiter
 
 
 @pytest.fixture(autouse=True)
 def reset_database():
+    rate_limiter.reset()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     yield
@@ -28,8 +30,8 @@ def registered_admin(client):
         "/api/auth/register",
         json={
             "name": "Administrador",
-            "email": "admin@hospital.test",
-            "password": "secure-password",
+            "email": "admin@example.com",
+            "password": "SecurePassword123!",
         },
     )
     assert response.status_code == 201, response.text

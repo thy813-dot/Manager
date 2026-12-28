@@ -8,6 +8,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -48,8 +49,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await authenticate('/auth/register', { name, email, password });
   };
 
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    await authenticate('/auth/change-password', {
+      current_password: currentPassword,
+      new_password: newPassword,
+    });
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, changePassword, logout }}>
       {children}
     </AuthContext.Provider>
   );

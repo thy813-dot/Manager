@@ -437,6 +437,12 @@ h2 {
   color: #b91c1c;
 }
 
+.field-hint {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 input,
 select,
 textarea {

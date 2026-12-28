@@ -9,6 +9,7 @@ const navigation: { to: string; label: string; icon: IconName }[] = [
   { to: '/maintenances', label: 'Manutenções', icon: 'maintenance' },
   { to: '/service-orders', label: 'Ordens de serviço', icon: 'orders' },
   { to: '/inspections', label: 'Inspeções', icon: 'inspection' },
+  { to: '/account/password', label: 'Minha senha', icon: 'lock' },
 ];
 
 export default function Layout() {

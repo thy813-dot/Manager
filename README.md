@@ -66,6 +66,15 @@ Sem `DATABASE_URL`, a API usa SQLite local. Nesse modo, uma chave JWT temporári
 3. Crie o primeiro usuário, que terá perfil de administrador.
 4. Depois do primeiro acesso, administradores poderão criar outros usuários na tela **Usuários**.
 
+## Segurança
+
+- Senhas são armazenadas com Argon2 e exigem pelo menos 12 caracteres, com letras e números.
+- Tokens JWT usam HS256 com emissor, audiência, ID do usuário e validade de 60 minutos. Ao trocar a senha, os tokens anteriores são revogados.
+- Login, cadastro e troca de senha possuem rate limiting em memória. Em produção com múltiplos workers, utilize um store compartilhado, como Redis.
+- CORS é restritivo e as respostas da API incluem headers de segurança, CSP e `Cache-Control: no-store`.
+- O token é mantido em `sessionStorage` e removido do `localStorage` para reduzir sua persistência.
+- A troca de senha está disponível na tela **Minha senha**.
+
 ## Validações
 
 ```bash

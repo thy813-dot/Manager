@@ -7,8 +7,8 @@ def test_first_user_setup_and_login(client):
         "/api/auth/register",
         json={
             "name": "Administrador",
-            "email": "admin@hospital.test",
-            "password": "secure-password",
+            "email": "admin@example.com",
+            "password": "SecurePassword123!",
         },
     )
     assert registration.status_code == 201, registration.text
@@ -22,8 +22,8 @@ def test_first_user_setup_and_login(client):
             "/api/auth/register",
             json={
                 "name": "Outro",
-                "email": "outro@hospital.test",
-                "password": "secure-password",
+                "email": "outro@example.com",
+                "password": "SecurePassword123!",
             },
         ).status_code
         == 403
@@ -31,14 +31,14 @@ def test_first_user_setup_and_login(client):
     assert (
         client.post(
             "/api/auth/login",
-            json={"email": "admin@hospital.test", "password": "wrong-password"},
+            json={"email": "admin@example.com", "password": "wrong-password"},
         ).status_code
         == 401
     )
     assert (
         client.post(
             "/api/auth/login",
-            json={"email": "admin@hospital.test", "password": "secure-password"},
+            json={"email": "admin@example.com", "password": "SecurePassword123!"},
         ).status_code
         == 200
     )
@@ -57,8 +57,8 @@ def test_user_administration(client, registered_admin, auth_headers):
         headers=auth_headers,
         json={
             "name": "Técnico",
-            "email": "tecnico@hospital.test",
-            "password": "secure-password",
+            "email": "tecnico@example.com",
+            "password": "SecurePassword123!",
             "role": "technician",
         },
     )
@@ -67,7 +67,7 @@ def test_user_administration(client, registered_admin, auth_headers):
 
     login = client.post(
         "/api/auth/login",
-        json={"email": "tecnico@hospital.test", "password": "secure-password"},
+        json={"email": "tecnico@example.com", "password": "SecurePassword123!"},
     )
     technician_headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
     assert client.get("/api/users", headers=technician_headers).status_code == 403
@@ -75,4 +75,4 @@ def test_user_administration(client, registered_admin, auth_headers):
     users = client.get("/api/users", headers=auth_headers)
     assert users.status_code == 200
     assert len(users.json()) == 2
-    assert registered_admin["user"]["email"] == "admin@hospital.test"
+    assert registered_admin["user"]["email"] == "admin@example.com"

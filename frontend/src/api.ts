@@ -1,19 +1,22 @@
 const TOKEN_KEY = 'clinical_engineering_token';
+const tokenStorage = window.sessionStorage;
+
+window.localStorage.removeItem(TOKEN_KEY);
 
 interface ApiOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
 }
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  return tokenStorage.getItem(TOKEN_KEY);
 }
 
 export function saveToken(token: string) {
-  localStorage.setItem(TOKEN_KEY, token);
+  tokenStorage.setItem(TOKEN_KEY, token);
 }
 
 export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
+  tokenStorage.removeItem(TOKEN_KEY);
 }
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {

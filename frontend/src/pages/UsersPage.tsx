@@ -72,7 +72,8 @@ export default function UsersPage() {
                 <input id="email" type="email" value={form.email} onChange={(event) => updateField('email', event.target.value)} required />
               </Field>
               <Field label="Senha" htmlFor="password" required>
-                <input id="password" type="password" minLength={8} value={form.password} onChange={(event) => updateField('password', event.target.value)} required />
+                <input id="password" type="password" minLength={12} value={form.password} onChange={(event) => updateField('password', event.target.value)} required />
+                <small className="field-hint">Use pelo menos 12 caracteres, com letras e números.</small>
               </Field>
               <Field label="Perfil" htmlFor="role" required>
                 <select id="role" value={form.role} onChange={(event) => updateField('role', event.target.value as UserRole)}>
