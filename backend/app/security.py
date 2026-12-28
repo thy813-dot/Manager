@@ -2,6 +2,7 @@ import hashlib
 import hmac
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from uuid import uuid4
 
 import jwt
 from pwdlib import PasswordHash
@@ -13,6 +14,7 @@ from .models import User
 JWT_ALGORITHM = "HS256"
 JWT_ISSUER = "clinical-engineering-api"
 JWT_AUDIENCE = "clinical-engineering-web"
+ACCESS_KIND = "access"
 
 password_hash = PasswordHash.recommended()
 
@@ -47,7 +49,8 @@ def create_access_token(user: User) -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user.id),
-        "type": "access",
+        "jti": str(uuid4()),
+        "type": ACCESS_KIND,
         "role": user.role,
         "pf": token_fingerprint(user),
         "iss": JWT_ISSUER,

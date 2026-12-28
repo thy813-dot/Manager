@@ -25,9 +25,11 @@ def equipment_or_404(equipment_id: int, db: Session) -> Equipment:
 
 @router.get("", response_model=list[EquipmentOut])
 def list_equipment(
-    search: str | None = None,
+    search: str | None = Query(default=None, max_length=200),
     equipment_status: EquipmentStatus | None = Query(default=None, alias="status"),
-    department: str | None = None,
+    department: str | None = Query(default=None, max_length=120),
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ) -> list[Equipment]:
@@ -45,7 +47,13 @@ def list_equipment(
         query = query.where(Equipment.status == equipment_status)
     if department:
         query = query.where(Equipment.department.ilike(f"%{department.strip()}%"))
-    return list(db.scalars(query.order_by(Equipment.name, Equipment.asset_tag)))
+    return list(
+        db.scalars(
+            query.order_by(Equipment.name, Equipment.asset_tag)
+            .offset(offset)
+            .limit(limit)
+        )
+    )
 
 
 @router.post("", response_model=EquipmentOut, status_code=status.HTTP_201_CREATED)

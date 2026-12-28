@@ -27,6 +27,8 @@ def service_order_or_404(service_order_id: int, db: Session) -> ServiceOrder:
 def list_service_orders(
     equipment_id: int | None = None,
     order_status: OrderStatus | None = Query(default=None, alias="status"),
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ) -> list[ServiceOrder]:
@@ -38,6 +40,8 @@ def list_service_orders(
     return list(
         db.scalars(
             query.order_by(ServiceOrder.opened_at.desc(), ServiceOrder.id.desc())
+            .offset(offset)
+            .limit(limit)
         )
     )
 
@@ -46,13 +50,14 @@ def list_service_orders(
 def create_service_order(
     data: ServiceOrderCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ) -> ServiceOrder:
     if db.get(Equipment, data.equipment_id) is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Equipamento não encontrado"
         )
     values = data.model_dump()
+    values["opened_by"] = user.name
     if values["status"] in {"resolved", "closed"}:
         values["closed_at"] = datetime.now(timezone.utc)
     service_order = ServiceOrder(**values)
@@ -94,7 +99,6 @@ def update_service_order(
         "status",
         "problem",
         "solution",
-        "opened_by",
     ):
         setattr(service_order, field, values[field])
     service_order.updated_at = datetime.now(timezone.utc)

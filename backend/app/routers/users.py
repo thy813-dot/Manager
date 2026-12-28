@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -15,9 +15,14 @@ router = APIRouter()
 
 @router.get("", response_model=list[UserOut])
 def list_users(
-    db: Session = Depends(get_db), _: User = Depends(require_admin)
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_admin),
 ) -> list[User]:
-    return list(db.scalars(select(User).order_by(User.name)))
+    return list(
+        db.scalars(select(User).order_by(User.name).offset(offset).limit(limit))
+    )
 
 
 @router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED)

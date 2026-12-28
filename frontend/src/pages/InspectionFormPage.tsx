@@ -17,7 +17,6 @@ const checklistFields = [
 interface InspectionFormState {
   equipment_id: string;
   inspection_date: string;
-  inspector_name: string;
   checklist: Record<string, string>;
   result: InspectionResult;
   nonconformities: string;
@@ -27,7 +26,6 @@ interface InspectionFormState {
 const emptyForm: InspectionFormState = {
   equipment_id: '',
   inspection_date: '',
-  inspector_name: '',
   checklist: {
     visual_condition: '',
     electrical_safety: '',
@@ -65,7 +63,6 @@ export default function InspectionFormPage() {
           setForm({
             equipment_id: String(inspection.equipment_id),
             inspection_date: inspection.inspection_date,
-            inspector_name: inspection.inspector_name,
             checklist: { ...emptyForm.checklist, ...inspection.checklist },
             result: inspection.result,
             nonconformities: inspection.nonconformities ?? '',
@@ -98,7 +95,6 @@ export default function InspectionFormPage() {
     const payload: InspectionPayload = {
       equipment_id: Number(form.equipment_id),
       inspection_date: form.inspection_date,
-      inspector_name: form.inspector_name,
       checklist: form.checklist,
       result: form.result,
       nonconformities: form.nonconformities || null,
@@ -147,9 +143,6 @@ export default function InspectionFormPage() {
           </Field>
           <Field label="Data da inspeção" htmlFor="inspection_date" required>
             <input id="inspection_date" type="date" value={form.inspection_date} onChange={(event) => updateField('inspection_date', event.target.value)} required />
-          </Field>
-          <Field label="Inspetor" htmlFor="inspector_name" required>
-            <input id="inspector_name" value={form.inspector_name} onChange={(event) => updateField('inspector_name', event.target.value)} required />
           </Field>
           <Field label="Resultado" htmlFor="result" required>
             <select id="result" value={form.result} onChange={(event) => updateField('result', event.target.value as InspectionResult)}>

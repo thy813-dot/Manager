@@ -14,6 +14,8 @@ def test_spa_assets_and_api_routes(client, tmp_path, monkeypatch):
     assert spa.text == "<html><body>SPA</body></html>"
     assert spa.headers["cache-control"] == "no-cache"
     assert spa.headers["x-frame-options"] == "DENY"
+    assert "default-src 'self'" in spa.headers["content-security-policy"]
+    assert spa.headers["strict-transport-security"] == "max-age=31536000"
 
     asset = client.get("/assets/app.js")
     assert asset.status_code == 200

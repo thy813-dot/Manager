@@ -12,7 +12,6 @@ interface ServiceOrderFormState {
   status: OrderStatus;
   problem: string;
   solution: string;
-  opened_by: string;
 }
 
 const emptyForm: ServiceOrderFormState = {
@@ -21,7 +20,6 @@ const emptyForm: ServiceOrderFormState = {
   status: 'open',
   problem: '',
   solution: '',
-  opened_by: '',
 };
 
 export default function ServiceOrderFormPage() {
@@ -52,7 +50,6 @@ export default function ServiceOrderFormPage() {
             status: order.status,
             problem: order.problem,
             solution: order.solution ?? '',
-            opened_by: order.opened_by,
           });
         } else if (preselectedEquipmentId) {
           setForm((current) => ({ ...current, equipment_id: preselectedEquipmentId }));
@@ -84,7 +81,6 @@ export default function ServiceOrderFormPage() {
       status: form.status,
       problem: form.problem,
       solution: form.solution || null,
-      opened_by: form.opened_by,
     };
 
     try {
@@ -143,9 +139,6 @@ export default function ServiceOrderFormPage() {
               <option value="resolved">Resolvida</option>
               <option value="closed">Encerrada</option>
             </select>
-          </Field>
-          <Field label="Aberto por" htmlFor="opened_by" required>
-            <input id="opened_by" value={form.opened_by} onChange={(event) => updateField('opened_by', event.target.value)} required />
           </Field>
           <Field label="Problema relatado" htmlFor="problem" required className="field-full">
             <textarea id="problem" rows={4} value={form.problem} onChange={(event) => updateField('problem', event.target.value)} required />

@@ -12,7 +12,6 @@ import InspectionListPage from './pages/InspectionListPage';
 import LoginPage from './pages/LoginPage';
 import MaintenanceFormPage from './pages/MaintenanceFormPage';
 import MaintenanceListPage from './pages/MaintenanceListPage';
-import RegisterPage from './pages/RegisterPage';
 import ServiceOrderFormPage from './pages/ServiceOrderFormPage';
 import ServiceOrderListPage from './pages/ServiceOrderListPage';
 import UsersPage from './pages/UsersPage';
@@ -35,7 +34,6 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
           <Route element={<RequireAuth />}>
             <Route element={<Layout />}>
               <Route path="/" element={<Navigate to="/equipment" replace />} />

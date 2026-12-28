@@ -23,8 +23,8 @@ export default function Layout() {
     .join('')
     .toUpperCase() || 'EC';
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login');
   };
 

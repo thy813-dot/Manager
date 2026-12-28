@@ -8,7 +8,6 @@ def test_maintenance_service_order_and_inspection_workflow(
         "scheduled_date": "2026-01-10",
         "performed_date": None,
         "description": "Limpeza, verificação elétrica e teste funcional",
-        "technician_name": "Técnico responsável",
         "cost": "0",
         "notes": None,
     }
@@ -17,6 +16,7 @@ def test_maintenance_service_order_and_inspection_workflow(
     )
     assert created_maintenance.status_code == 201, created_maintenance.text
     maintenance = created_maintenance.json()
+    assert maintenance["technician_name"] == "Administrador"
 
     completed_maintenance = client.put(
         f"/api/maintenances/{maintenance['id']}",
@@ -43,13 +43,13 @@ def test_maintenance_service_order_and_inspection_workflow(
         "status": "open",
         "problem": "O equipamento apresenta falhas de comunicação",
         "solution": None,
-        "opened_by": "Enfermaria",
     }
     created_order = client.post(
         "/api/service-orders", json=order_payload, headers=auth_headers
     )
     assert created_order.status_code == 201, created_order.text
     order = created_order.json()
+    assert order["opened_by"] == "Administrador"
     assert order["closed_at"] is None
 
     closed_order = client.put(
@@ -74,7 +74,6 @@ def test_maintenance_service_order_and_inspection_workflow(
         json={
             "equipment_id": equipment["id"],
             "inspection_date": "2026-01-12",
-            "inspector_name": "Inspetor",
             "checklist": {},
             "result": "non_conforming",
             "nonconformities": None,
@@ -88,7 +87,6 @@ def test_maintenance_service_order_and_inspection_workflow(
         json={
             "equipment_id": equipment["id"],
             "inspection_date": "2026-01-12",
-            "inspector_name": "Inspetor",
             "checklist": {
                 "visual_condition": "ok",
                 "electrical_safety": "non_conforming",
@@ -103,6 +101,7 @@ def test_maintenance_service_order_and_inspection_workflow(
         headers=auth_headers,
     )
     assert created_inspection.status_code == 201, created_inspection.text
+    assert created_inspection.json()["inspector_name"] == "Administrador"
 
     filtered_inspections = client.get(
         f"/api/inspections?equipment_id={equipment['id']}&result=non_conforming",
@@ -120,9 +119,23 @@ def test_related_records_require_existing_equipment(client, auth_headers, equipm
             "status": "scheduled",
             "scheduled_date": "2026-01-10",
             "description": "Manutenção",
-            "technician_name": "Técnico",
             "cost": 0,
         },
         headers=auth_headers,
     )
     assert response.status_code == 404
+
+
+def test_actor_fields_are_rejected_from_client(client, auth_headers, equipment):
+    response = client.post(
+        "/api/service-orders",
+        json={
+            "equipment_id": equipment["id"],
+            "priority": "medium",
+            "status": "open",
+            "problem": "Teste de autoria",
+            "opened_by": "Autor falsificado",
+        },
+        headers=auth_headers,
+    )
+    assert response.status_code == 422

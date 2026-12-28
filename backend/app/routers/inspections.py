@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,6 +24,8 @@ def inspection_or_404(inspection_id: int, db: Session) -> Inspection:
 def list_inspections(
     equipment_id: int | None = None,
     result: InspectionResult | None = None,
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ) -> list[Inspection]:
@@ -35,6 +37,8 @@ def list_inspections(
     return list(
         db.scalars(
             query.order_by(Inspection.inspection_date.desc(), Inspection.id.desc())
+            .offset(offset)
+            .limit(limit)
         )
     )
 
@@ -43,13 +47,15 @@ def list_inspections(
 def create_inspection(
     data: InspectionCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ) -> Inspection:
     if db.get(Equipment, data.equipment_id) is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Equipamento não encontrado"
         )
-    inspection = Inspection(**data.model_dump())
+    values = data.model_dump()
+    values["inspector_name"] = user.name
+    inspection = Inspection(**values)
     db.add(inspection)
     db.commit()
     db.refresh(inspection)

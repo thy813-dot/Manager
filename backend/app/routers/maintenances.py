@@ -30,6 +30,8 @@ def list_maintenances(
     equipment_id: int | None = None,
     maintenance_type: MaintenanceType | None = Query(default=None, alias="type"),
     maintenance_status: MaintenanceStatus | None = Query(default=None, alias="status"),
+    limit: int = Query(default=100, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
     _: User = Depends(get_current_user),
 ) -> list[Maintenance]:
@@ -43,6 +45,8 @@ def list_maintenances(
     return list(
         db.scalars(
             query.order_by(Maintenance.scheduled_date.desc(), Maintenance.id.desc())
+            .offset(offset)
+            .limit(limit)
         )
     )
 
@@ -51,13 +55,15 @@ def list_maintenances(
 def create_maintenance(
     data: MaintenanceCreate,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ) -> Maintenance:
     if db.get(Equipment, data.equipment_id) is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Equipamento não encontrado"
         )
-    maintenance = Maintenance(**data.model_dump())
+    values = data.model_dump()
+    values["technician_name"] = user.name
+    maintenance = Maintenance(**values)
     db.add(maintenance)
     db.commit()
     db.refresh(maintenance)

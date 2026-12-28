@@ -1,38 +1,64 @@
-import math
 import time
 from collections.abc import Callable
-from threading import Lock
 
 from fastapi import HTTPException, Request, status
+from sqlalchemy import delete
+from sqlalchemy.dialects.postgresql import insert as postgresql_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from .config import settings
+from .database import SessionLocal
+from .models import RateLimitBucket
 
 
 class RateLimiter:
-    def __init__(self) -> None:
-        self._hits: dict[tuple[str, str], list[float]] = {}
-        self._lock = Lock()
-
     def check(self, scope: str, client: str, limit: int, window_seconds: int) -> None:
-        key = (scope, client)
-        now = time.monotonic()
-        with self._lock:
-            hits = [
-                hit for hit in self._hits.get(key, []) if now - hit < window_seconds
-            ]
-            if len(hits) >= limit:
-                retry_after = max(1, math.ceil(window_seconds - (now - hits[0])))
-                raise HTTPException(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    detail="Muitas tentativas. Tente novamente em instantes",
-                    headers={"Retry-After": str(retry_after)},
+        now = int(time.time())
+        window_start = (now // window_seconds) * window_seconds
+
+        if settings.database_url.startswith("postgresql"):
+            insert = postgresql_insert
+        elif settings.database_url.startswith("sqlite"):
+            insert = sqlite_insert
+        else:
+            raise RuntimeError("Unsupported database for rate limiting")
+
+        statement = (
+            insert(RateLimitBucket)
+            .values(
+                scope=scope,
+                client=client,
+                window_start=window_start,
+                count=1,
+            )
+            .on_conflict_do_update(
+                index_elements=["scope", "client", "window_start"],
+                set_={"count": RateLimitBucket.count + 1},
+            )
+            .returning(RateLimitBucket.count)
+        )
+
+        with SessionLocal() as db:
+            count = db.scalar(statement)
+            db.execute(
+                delete(RateLimitBucket).where(
+                    RateLimitBucket.window_start < window_start - window_seconds
                 )
-            hits.append(now)
-            self._hits[key] = hits
+            )
+            db.commit()
+
+        if count is None or count > limit:
+            retry_after = max(1, window_seconds - (now - window_start))
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Muitas tentativas. Tente novamente em instantes",
+                headers={"Retry-After": str(retry_after)},
+            )
 
     def reset(self) -> None:
-        with self._lock:
-            self._hits.clear()
+        with SessionLocal() as db:
+            db.execute(delete(RateLimitBucket))
+            db.commit()
 
 
 rate_limiter = RateLimiter()

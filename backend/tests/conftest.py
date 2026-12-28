@@ -5,16 +5,19 @@ os.environ["DATABASE_URL"] = "sqlite:///:memory:"
 import pytest
 from fastapi.testclient import TestClient
 
-from app.database import Base, engine
+from app.database import Base, SessionLocal, engine
 from app.main import app
+from app.models import User
 from app.rate_limit import rate_limiter
+from app.schemas import UserOut
+from app.security import create_access_token, hash_password
 
 
 @pytest.fixture(autouse=True)
 def reset_database():
-    rate_limiter.reset()
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
+    rate_limiter.reset()
     yield
 
 
@@ -26,16 +29,21 @@ def client():
 
 @pytest.fixture
 def registered_admin(client):
-    response = client.post(
-        "/api/auth/register",
-        json={
-            "name": "Administrador",
-            "email": "admin@example.com",
-            "password": "SecurePassword123!",
-        },
-    )
-    assert response.status_code == 201, response.text
-    return response.json()
+    with SessionLocal() as db:
+        user = User(
+            name="Administrador",
+            email="admin@example.com",
+            password_hash=hash_password("SecurePassword123!"),
+            role="admin",
+            active=True,
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        return {
+            "access_token": create_access_token(user),
+            "user": UserOut.model_validate(user).model_dump(mode="json"),
+        }
 
 
 @pytest.fixture

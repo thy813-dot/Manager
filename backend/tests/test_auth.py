@@ -1,47 +1,34 @@
-def test_first_user_setup_and_login(client):
-    status = client.get("/api/auth/status")
-    assert status.status_code == 200
-    assert status.json() == {"needs_setup": True}
+from app import bootstrap
 
-    registration = client.post(
+
+def test_bootstrap_creates_first_admin_and_login(client, monkeypatch):
+    monkeypatch.setattr(bootstrap.getpass, "getpass", lambda _: "SecurePassword123!")
+    values = iter(["Administrador", "admin@example.com"])
+    monkeypatch.setattr("builtins.input", lambda _: next(values))
+    assert bootstrap.main() == 0
+
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "admin@example.com", "password": "SecurePassword123!"},
+    )
+    assert login.status_code == 200, login.text
+    token = login.json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    assert client.get("/api/auth/me", headers=headers).json()["role"] == "admin"
+
+    values = iter(["Administrador", "admin@example.com"])
+    monkeypatch.setattr("builtins.input", lambda _: next(values))
+    assert bootstrap.main() == 1
+
+    public_registration = client.post(
         "/api/auth/register",
         json={
-            "name": "Administrador",
-            "email": "admin@example.com",
+            "name": "Outro",
+            "email": "outro@example.com",
             "password": "SecurePassword123!",
         },
     )
-    assert registration.status_code == 201, registration.text
-    token = registration.json()["access_token"]
-    headers = {"Authorization": f"Bearer {token}"}
-
-    assert client.get("/api/auth/status").json() == {"needs_setup": False}
-    assert client.get("/api/auth/me", headers=headers).json()["role"] == "admin"
-    assert (
-        client.post(
-            "/api/auth/register",
-            json={
-                "name": "Outro",
-                "email": "outro@example.com",
-                "password": "SecurePassword123!",
-            },
-        ).status_code
-        == 403
-    )
-    assert (
-        client.post(
-            "/api/auth/login",
-            json={"email": "admin@example.com", "password": "wrong-password"},
-        ).status_code
-        == 401
-    )
-    assert (
-        client.post(
-            "/api/auth/login",
-            json={"email": "admin@example.com", "password": "SecurePassword123!"},
-        ).status_code
-        == 200
-    )
+    assert public_registration.status_code in {404, 405}
 
 
 def test_protected_endpoints_require_authentication(client):

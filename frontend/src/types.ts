@@ -59,7 +59,7 @@ export interface Maintenance {
   updated_at: string;
 }
 
-export type MaintenancePayload = Omit<Maintenance, 'id' | 'created_at' | 'updated_at'>;
+export type MaintenancePayload = Omit<Maintenance, 'id' | 'created_at' | 'updated_at' | 'technician_name'>;
 
 export interface ServiceOrder {
   id: number;
@@ -77,7 +77,7 @@ export interface ServiceOrder {
 
 export type ServiceOrderPayload = Omit<
   ServiceOrder,
-  'id' | 'opened_at' | 'closed_at' | 'created_at' | 'updated_at'
+  'id' | 'opened_at' | 'closed_at' | 'created_at' | 'updated_at' | 'opened_by'
 >;
 
 export interface Inspection {
@@ -92,4 +92,4 @@ export interface Inspection {
   created_at: string;
 }
 
-export type InspectionPayload = Omit<Inspection, 'id' | 'created_at'>;
+export type InspectionPayload = Omit<Inspection, 'id' | 'created_at' | 'inspector_name'>;

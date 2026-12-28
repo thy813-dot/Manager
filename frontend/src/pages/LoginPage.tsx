@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 import AuthShell from '../components/AuthShell';
 import Icon from '../components/Icon';
@@ -76,7 +76,7 @@ export default function LoginPage() {
         </button>
       </form>
       <p className="auth-footer">
-        Primeiro acesso? <Link to="/register">Crie a conta inicial</Link>
+        Primeiro acesso? Execute o bootstrap documentado no README.
       </p>
     </AuthShell>
   );

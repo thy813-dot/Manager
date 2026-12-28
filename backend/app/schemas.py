@@ -27,6 +27,8 @@ StrongPassword = Annotated[str, AfterValidator(validate_password)]
 
 
 class AppSchema(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     @field_validator("*", mode="before")
     @classmethod
     def empty_strings_to_none(cls, value: Any, info: ValidationInfo) -> Any:
@@ -36,12 +38,6 @@ class AppSchema(BaseModel):
             value = value.strip()
             return value or None
         return value
-
-
-class RegisterRequest(AppSchema):
-    name: str = Field(min_length=2, max_length=120)
-    email: EmailStr = Field(max_length=255)
-    password: StrongPassword = Field(min_length=12, max_length=128)
 
 
 class LoginRequest(AppSchema):
@@ -115,7 +111,6 @@ class MaintenanceBase(AppSchema):
     scheduled_date: date
     performed_date: date | None = None
     description: str = Field(min_length=1)
-    technician_name: str = Field(min_length=1, max_length=120)
     cost: Decimal = Field(default=0, ge=0, max_digits=10, decimal_places=2)
     notes: str | None = None
 
@@ -128,6 +123,7 @@ class MaintenanceOut(MaintenanceBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    technician_name: str
     created_at: datetime
     updated_at: datetime
 
@@ -138,7 +134,6 @@ class ServiceOrderBase(AppSchema):
     status: OrderStatus = "open"
     problem: str = Field(min_length=1)
     solution: str | None = None
-    opened_by: str = Field(min_length=1, max_length=120)
 
 
 class ServiceOrderCreate(ServiceOrderBase):
@@ -149,6 +144,7 @@ class ServiceOrderOut(ServiceOrderBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    opened_by: str
     opened_at: datetime
     closed_at: datetime | None
     created_at: datetime
@@ -158,7 +154,6 @@ class ServiceOrderOut(ServiceOrderBase):
 class InspectionBase(AppSchema):
     equipment_id: int = Field(gt=0)
     inspection_date: date
-    inspector_name: str = Field(min_length=1, max_length=120)
     checklist: dict[str, str] = Field(default_factory=dict)
     result: InspectionResult = "approved"
     nonconformities: str | None = None
@@ -181,4 +176,5 @@ class InspectionOut(InspectionBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    inspector_name: str
     created_at: datetime

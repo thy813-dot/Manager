@@ -13,7 +13,6 @@ interface MaintenanceFormState {
   scheduled_date: string;
   performed_date: string;
   description: string;
-  technician_name: string;
   cost: string;
   notes: string;
 }
@@ -25,7 +24,6 @@ const emptyForm: MaintenanceFormState = {
   scheduled_date: '',
   performed_date: '',
   description: '',
-  technician_name: '',
   cost: '0',
   notes: '',
 };
@@ -59,7 +57,6 @@ export default function MaintenanceFormPage() {
             scheduled_date: maintenance.scheduled_date,
             performed_date: maintenance.performed_date ?? '',
             description: maintenance.description,
-            technician_name: maintenance.technician_name,
             cost: String(maintenance.cost),
             notes: maintenance.notes ?? '',
           });
@@ -94,7 +91,6 @@ export default function MaintenanceFormPage() {
       scheduled_date: form.scheduled_date,
       performed_date: form.performed_date || null,
       description: form.description,
-      technician_name: form.technician_name,
       cost: form.cost === '' ? 0 : Number(form.cost),
       notes: form.notes || null,
     };
@@ -152,9 +148,6 @@ export default function MaintenanceFormPage() {
               <option value="completed">Concluída</option>
               <option value="cancelled">Cancelada</option>
             </select>
-          </Field>
-          <Field label="Técnico responsável" htmlFor="technician_name" required>
-            <input id="technician_name" value={form.technician_name} onChange={(event) => updateField('technician_name', event.target.value)} required />
           </Field>
           <Field label="Data agendada" htmlFor="scheduled_date" required>
             <input id="scheduled_date" type="date" value={form.scheduled_date} onChange={(event) => updateField('scheduled_date', event.target.value)} required />
